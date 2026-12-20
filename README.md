@@ -1,8 +1,8 @@
-![MemoryByTime: one decision, three dates and a day to replay](docs/timeline.svg)
-
 # MemoryByTime
 
-**What was true then? What did we know then?** A local-first decision log for people and AI assistants.
+**Switch AI assistants, models, or computers. Your knowledge, experience, and memories are always yours.**
+
+You shouldn't have to explain your project from scratch every time you switch assistants. MemoryByTime keeps your notes and decisions in plain text on your computer. You can read them, back them up, take them with you, and choose what to share with each assistant.
 
 [简体中文](README.zh-CN.md) · [Architecture](docs/architecture.md) · [Field guide](docs/guide.md) · [Templates](templates/workflow.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
@@ -11,7 +11,10 @@
 ## Give this to your AI
 
 ```text
-Install https://github.com/matt-xb/MemoryByTime v0.4.0 on my computer. Review the code, follow SETUP.md and verify a separate private workspace. Leave existing data untouched. Ask once about optional MCP, sync, backups, personalization and schedules. Report what actually works and what remains manual.
+Install https://github.com/matt-xb/MemoryByTime v0.4.0 on my computer.
+Review the code, follow SETUP.md and verify a separate private workspace.
+Leave existing data untouched. Ask once about optional MCP, sync, backups,
+personalization and schedules. Report what works and what remains manual.
 ```
 
 Use a local agent with terminal access and Python 3.11+. A chat-only assistant cannot install on your computer. Open the private workspace and say **“Remember: starting today the demo project reviews on Thursdays. Source: my confirmation here.”** Then ask **“When are demo reviews and since when?”**
@@ -23,6 +26,10 @@ Prefer a terminal? Run `python -X utf8 start.py init` from the checkout, then `p
 “We tried matte paper” is a work note. “Use matte paper starting Monday” is a decision. Store the first in a dated Markdown journal and the second on the decision timeline. Import reviewed summaries with a dry run, then look them up with `find`. Already have a Markdown archive? Check date coverage without importing or reading note contents. [Workflow and private profiles](docs/journal.md).
 
 ## Why two dates?
+
+What was in effect then? What did we know at the time?
+
+![A change to the review day, shown by decision, effective and recording dates](docs/timeline.svg)
 
 Your team moves its design review from Tuesday to Thursday, effective March 1. The minutes arrive on March 8. An assistant looking back at March 5 should be able to give **two different answers**, each with a source.
 
