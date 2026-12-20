@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.env*
+*.db*
+*.sqlite*
+*.log
+*.zip
+private/
+data/
+*.toml
+!examples/story.toml

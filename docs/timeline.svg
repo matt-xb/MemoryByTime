@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 310" role="img" aria-labelledby="title desc">
+  <title id="title">MemoryByTime</title>
+  <desc id="desc">A new meeting day is decided February 24, effective March 1, and recorded March 8. Replay March 5 with or without hindsight.</desc>
+  <rect width="1140" height="310" fill="#102827" rx="16"/>
+  <g font-family="system-ui, sans-serif" fill="#f6f9f4">
+    <path fill="none" stroke="#8ce5c2" stroke-width="6" d="M52 85V41l20 23 20-23v44M52 96h40"/>
+    <text x="116" y="88" font-size="59" font-weight="700">MemoryByTime</text>
+    <text x="1085" y="78" font-size="23" text-anchor="end" fill="#b1d4c9">A decision log for people and AI</text>
+    <path stroke="#668980" stroke-width="3" d="M54 200H1085"/>
+    <path stroke="#8ce5c2" stroke-width="4" d="M345 200H948"/>
+    <path stroke="#f7bd62" stroke-width="2" stroke-dasharray="5 5" d="M647 124v140"/>
+    <g fill="#8ce5c2"><circle cx="65" cy="200" r="9"/><circle cx="345" cy="200" r="9"/><circle cx="948" cy="200" r="9"/></g>
+    <circle cx="647" cy="200" r="10" fill="#f7bd62"/>
+    <g font-size="20" font-weight="600" fill="#8ce5c2"><text x="54" y="169">FEB 24</text><text x="334" y="169">MAR 01</text><text x="667" y="169" fill="#f7bd62">MAR 05</text><text x="937" y="169">MAR 08</text></g>
+    <g font-size="24"><text x="54" y="249">Decision made</text><text x="334" y="249">Change takes effect</text><text x="667" y="249" fill="#f7bd62">Replay this day</text><text x="937" y="249">Note filed</text></g>
+  </g>
+</svg>

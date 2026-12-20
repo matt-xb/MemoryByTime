@@ -1,0 +1,46 @@
+# Fictional: a design studio changes its review day.
+[[event]]
+id = 'review-1'
+topic = 'studio.review'
+value = 'Tuesday / 周二'
+effective = 2025-01-01
+recorded = 2025-01-01
+source = 'Fictional studio handbook, section 2'
+
+[[event]]
+id = 'review-2'
+topic = 'studio.review'
+value = 'Thursday / 周四'
+occurred = 2025-02-24
+reason = 'Include the remote design team in the review.'
+effective = 2025-03-01
+recorded = 2025-03-08
+replaces = ['review-1']
+source = 'Fictional meeting minutes, item 4'
+
+[[event]]
+id = 'room-1'
+topic = 'studio.room'
+value = 'Room A'
+effective = 2025-03-01
+recorded = 2025-03-01
+until = 2025-04-01
+source = 'Fictional room calendar'
+
+[[event]]
+id = 'room-2'
+topic = 'studio.room'
+value = 'Room B'
+effective = 2025-03-02
+recorded = 2025-03-02
+until = 2025-04-01
+source = 'Fictional invitation, not yet verified'
+
+[[event]]
+id = 'loan-1'
+topic = 'studio.projector'
+value = 'On loan from the library'
+effective = 2025-03-01
+recorded = 2025-03-01
+until = 2025-03-10
+source = 'Fictional library receipt'
