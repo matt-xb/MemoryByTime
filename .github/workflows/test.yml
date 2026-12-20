@@ -21,3 +21,25 @@ jobs:
         if: matrix.python == '3.13'
       - run: python -X utf8 -m unittest -v
       - run: python -X utf8 memory.py examples/story.toml --review --at 2025-03-05 --known 2025-03-05
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: docker build -t mbt-smoke .
+      - name: Two isolated clients, one data hub, recovery after restart
+        run: |
+          store=$(mktemp -d)
+          run() { docker run --rm -i --network none --read-only --tmpfs /tmp --user "$(id -u):$(id -g)" -v "$store:/data" mbt-smoke "$@"; }
+          run python start.py init --home /data/a
+          run python start.py init --home /data/b
+          run git init --bare /data/central.git
+          printf '%s' '{"date":"2025-01-01","topic":"demo","kind":"lesson","summary":"matte paper","source":"fictional"}' | run python /data/a/start.py note
+          run python /data/a/start.py git-sync /data/central.git --apply
+          run python /data/b/start.py git-sync /data/central.git --apply
+          run python /data/b/start.py search matte | grep 'matte paper'
+          run python /data/b/start.py backup /data/snapshot
+          run python /data/b/start.py restore /data/snapshot /data/recovered
+          cmp "$store/a/daily/2025-01-01.md" "$store/recovered/daily/2025-01-01.md"

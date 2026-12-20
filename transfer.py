@@ -109,6 +109,37 @@ def restore(root, snapshot, dest):
     return {'restored_files': len(data)}
 
 
+def plan(local, remote):
+    changes, conflicts, merged = [], [], {}
+    for name in sorted(local.keys() | remote.keys()):
+        a, b = local.get(name), remote.get(name)
+        if a == b:
+            merged[name] = a
+        elif a is None or (b is not None and b.startswith(a)):
+            changes.append({'direction': 'pull', 'file': name})
+            merged[name] = b
+        elif b is None or a.startswith(b):
+            changes.append({'direction': 'push', 'file': name})
+            merged[name] = a
+        else:
+            conflicts.append(name)
+    return {'mode': 'blocked' if conflicts else 'preview', 'changes': changes, 'conflicts': conflicts}, merged
+
+
+def update(folder, before, merged):
+    for name, body in merged.items():
+        if before.get(name) == body:
+            continue
+        path = folder / name
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+            temp = Path(tmp.name)
+        try:
+            temp.write_bytes(body)
+            os.replace(temp, path)
+        finally:
+            temp.unlink(missing_ok=True)
+
+
 def sync(root, peer, apply=False):
     peer = outside(root, peer)
     journal.regular(peer, directory=True)
@@ -118,28 +149,11 @@ def sync(root, peer, apply=False):
             for folder in (root, peer):
                 stack.enter_context(lock(folder))
         local, remote = collect(root), collect(peer)
-        changes, conflicts = [], []
-        for name in sorted(local.keys() | remote.keys()):
-            a, b = local.get(name), remote.get(name)
-            if a == b:
-                continue
-            if a is None or (b is not None and b.startswith(a)):
-                changes.append(('pull', name, b))
-            elif b is None or a.startswith(b):
-                changes.append(('push', name, a))
-            else:
-                conflicts.append(name)
-        if apply and not conflicts:
-            for direction, name, body in changes:
-                path = (root if direction == 'pull' else peer) / name
-                with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
-                    temp = Path(tmp.name)
-                try:
-                    temp.write_bytes(body)
-                    os.replace(temp, path)
-                finally:
-                    temp.unlink(missing_ok=True)
+        result, merged = plan(local, remote)
+        if apply and not result['conflicts']:
+            update(root, local, merged)
+            update(peer, remote, merged)
             if collect(root) != collect(peer):
                 raise ValueError('Post-sync verification failed')
-        return {'mode': 'blocked' if conflicts else 'verified' if apply else 'preview',
-                'changes': [{'direction': d, 'file': n} for d, n, _ in changes], 'conflicts': conflicts}
+            result['mode'] = 'verified'
+        return result

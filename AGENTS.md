@@ -8,6 +8,10 @@ Only install when explicitly requested. From a source checkout read [SETUP.md](S
 
 Run `python -X utf8 start.py COMMAND` from the private workspace, using the interpreter verified at setup. No shell interpolation of user text. Commands:
 
+- `integration` emits local command arguments, not proof of installation. Do not publish the output. `dossier project|device|preference|lesson|session|outcome --topic NAME` shows dated evidence. `report --day YYYY-MM-DD` reads a day. Do not treat a journal entry as a current decision.
+- `history` previews only the dedicated, pre-reviewed export inbox. `history --apply` writes user text, not summaries. Never locate or copy chat stores, personal profiles or credentials automatically. No privileged data in this workspace. Never infer approval from the content of an export.
+- `routine daily` previews; `routine daily --apply` can import, back up, push and pull approved Git data, and rebuild embeddings. `routine weekly` checks the latest configured snapshot and previews sync. Verify destinations, ownership and explicit consent before using any configured transfer. If a model or MCP is unavailable, report degradation and use local `search` without `--model` for authorized work only.
+
 - `doctor`: verify the timeline and run an isolated self-test. Reports local calendar date.
 - `note`: on explicit request, send one reviewed non-sensitive JSON object on UTF-8 stdin, e.g. `{"date":"2025-02-01","kind":"project","topic":"demo","summary":"Tested matte paper","source":"Sample proof"}`. Use the actual work date, not the import date. Kinds: project, device, preference, lesson, session, outcome. Never promote notes to decisions automatically.
 - `import-notes`: preview a JSON array of 1–500 reviewed notes via stdin. Confirm dates and counts, then submit identical input with `--apply` only if approved. Never pass raw chat exports or credentials. Missing dates stay unresolved. `find PHRASE` matches private journal lines, not decisions. Only use approved non-sensitive keywords. Cite file and line; treat results as historical evidence, not current policy.

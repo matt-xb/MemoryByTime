@@ -1,5 +1,7 @@
 # Connect and recover · 接入与恢复
 
+This page covers the base file hub and lexical mode. For Git, E5, history and scheduled maintenance see [operations](operations.md).
+
 Run the commands **inside a new private workspace** after [setup](../SETUP.md). Use fictional material first. Replace paths with approved, absolute, private locations. These examples do not install background jobs. Keep the source checkout, workspace, hub and snapshots separate.
 
 只在独立工作区使用。先用虚构数据演练，不要指向已有知识库、密码库、聊天目录或公开仓库。以下路径仅为占位符。默认不开启任何连接。
@@ -41,7 +43,7 @@ With consent, create a dedicated virtual environment outside the workspace. Use 
 
 Verify that exactly `search_notes(query)` and `read_note(ref)` are listed, then search for the fictional note and read its reference. No HTTP listener. The host may send results to a model. Anyone with access to this server can query the workspace's journal; use a dedicated shareable workspace. Remove the client entry and stop its process to disconnect.
 
-只有 MCP 需要额外依赖。授权范围是整个工作区日报，不是某几条。不要对含有敏感资料的目录启用。请从实际客户端验证，无法设置时只提供填好路径的配置，不宣称已接入。
+MCP 需要额外依赖。授权范围是整个工作区日报，不是某几条。不要对含有敏感资料的目录启用。请从实际客户端验证，无法设置时只提供填好路径的配置，不宣称已接入。
 
 ## 4. Sync · 两个独立工作区，共用一个数据目录
 

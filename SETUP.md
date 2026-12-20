@@ -5,7 +5,7 @@
 ## 1. Install / 安装
 
 1. Check for a persistent local filesystem, terminal access and Python 3.11+. If unavailable, explain the missing capability and hand off to a local coding agent. Do not claim a sandbox install persists on the user's computer. Do not install dependencies or elevate permissions without approval.
-2. Use a fresh checkout of `https://github.com/matt-xb/MemoryByTime` at tag `v0.4.0` (or the user's selected revision). Record the commit. Inspect the Python files and `AGENTS.md` before execution. Run `python -X utf8 -B -m unittest -v` from the source. Stop on failure. For an existing workspace or archive see [private profiles and upgrades](docs/journal.md); never auto-migrate.
+2. Use a fresh checkout of `https://github.com/matt-xb/MemoryByTime` at tag `v1.0.0-rc.1` (or the user's selected revision). Record the commit. Inspect the Python files and `AGENTS.md` before execution. Run `python -X utf8 -B -m unittest -v` from the source with Git installed. Stop on failure. For an existing workspace or archive see [private profiles and upgrades](docs/journal.md); never auto-migrate.
 3. Choose a private non-shared folder outside Git and cloud sync. Default: `~/MemoryByTime-private`. Check ownership and access. If it is shared, ask for a different location. Use the verified Python executable throughout (`python3` or `py -3` may be needed). Run:
 
 ```sh
@@ -18,11 +18,13 @@ For a custom path append `--home "ABSOLUTE_PATH"` with an existing parent. The i
 
 ## 2. Offer integration once / 一次确认
 
-Default to workspace only. Include three independent opt-ins in the same question: read-only MCP (requires a separate SDK environment and permission to expose reviewed notes), a trusted data hub path, and a separate backup path. Leave unspecified features off. For approved items follow [connection and recovery](docs/connect.md), verify results independently and report any skipped tests. Never infer permission to export chat history, change existing jobs or mount a share. If not already decided, ask one bundled question after local setup:
+Default to workspace only. Leave unspecified features off. For approved items follow [operations](docs/operations.md) and [recovery](docs/connect.md). List skipped tests. Never infer permission to export chat history, change existing jobs or mount a share. Ask one bundled question after local setup:
 
-> 本地已装好。需要哪些可选项：跨会话规则、每天 20:30 变更摘要、周日 19:00 周检、只读 MCP（客户端能查询整个工作区日报）、数据中转目录、独立备份目录？按本机时区。请给出批准的目录，未选择的保持关闭。不会扫描聊天或自动上传。
+> 本地已装好。需要哪些可选项：跨会话规则、导入已审核的收件箱、本地语义模型、只读 MCP（能查整个工作区日报）、私有 Git 或中转目录、独立备份、每日 20:30 维护、周日 19:00 审计？按本机时间。请指定批准的目录和目标。启用每日写入及 Git 后，导入的内容也会同步；未选的保持关闭。
 
-> Local setup is ready. Which extras do you approve: cross-chat recall, daily changes at 20:30, Sunday review at 19:00 local time, read-only MCP for this whole journal, a trusted data hub or independent backups? Specify approved paths. Unselected options stay off.
+> Local setup is ready. Choose cross-chat recall, reviewed inbox import, local embeddings, read-only MCP for this whole journal, private Git or a folder hub, backups, daily maintenance at 20:30 or Sunday audit at 19:00 local time. Specify approved paths. Daily writes with Git also send imported notes. Unselected options stay off.
+
+Configure only approved keys in the installed `routine.toml`. Run `python -X utf8 start.py integration` for the exact interpreter, paths, MCP arguments and task commands. It does not register anything. Preview `routine daily` first; it contacts a configured Git remote but does not push. Run `daily_apply` only with explicit approval of every enabled write and transfer, including future inbox content. Verify the selected components with fictional data in a separate disposable workspace before using real records.
 
 **Personalization.** Only with approval, use the host's supported settings interface. Explain the scope. Preserve unrelated rules, check for conflicts and update at most one marked block. Substitute the verified absolute path. Never grant additional filesystem access silently. If settings are manual, return the filled block for the user; do not report it as installed.
 
@@ -37,8 +39,8 @@ When I ask about past work or a decision, or explicitly ask to remember one, fol
 
 | Task | Local schedule | Task prompt (substitute paths) |
 |---|---|---|
-| MemoryByTime Daily | Daily 20:30 | In `<WORKSPACE>` run `"<PYTHON>" -X utf8 start.py daily`. Summarize only today's recorded and effective IDs privately. No changes, no external messages. Stay quiet if empty; report errors. |
-| MemoryByTime Weekly | Sunday 19:00 | In `<WORKSPACE>` run `"<PYTHON>" -X utf8 start.py weekly`. Report conflicts, gaps, expiring items and empty journal files privately. Missing files alone are not proof of missing work. No edits or external messages. Stay quiet if empty; report errors. |
+| MemoryByTime Daily | Daily 20:30 | Use the verified `daily_preview` command or explicitly approved `daily_apply` from integration. Report counts, skipped inputs and errors privately. No additional actions. |
+| MemoryByTime Weekly | Sunday 19:00 | Run the verified `weekly` command. Report conflicts, pending transfers, skipped input, expiry and snapshot errors. Missing days alone do not imply missing work. Do not repair automatically. |
 
 ## 3. Verify / 验收
 

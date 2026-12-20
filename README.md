@@ -11,10 +11,10 @@ You shouldn't have to explain your project from scratch every time you switch as
 ## Give this to your AI
 
 ```text
-Install https://github.com/matt-xb/MemoryByTime v0.4.0 on my computer.
+Install https://github.com/matt-xb/MemoryByTime v1.0.0-rc.1 on my computer.
 Review the code, follow SETUP.md and verify a separate private workspace.
-Leave existing data untouched. Ask once about optional MCP, sync, backups,
-personalization and schedules. Report what works and what remains manual.
+Leave existing data untouched. Ask once about history, local embeddings,
+MCP, sync, backups, personalization and schedules. Verify each enabled feature.
 ```
 
 Use a local agent with terminal access and Python 3.11+. A chat-only assistant cannot install on your computer. Open the private workspace and say **“Remember: starting today the demo project reviews on Thursdays. Source: my confirmation here.”** Then ask **“When are demo reviews and since when?”**
@@ -22,6 +22,8 @@ Use a local agent with terminal access and Python 3.11+. A chat-only assistant c
 Prefer a terminal? Run `python -X utf8 start.py init` from the checkout, then `python -X utf8 start.py doctor` inside the returned workspace. [Setup and removal](SETUP.md) · [Agent rules](AGENTS.md). Personalization and recurring tasks require host support and consent. No automatic chat collection.
 
 ## One core, private data
+
+[From one laptop to a private Git hub](docs/operations.md): import selected exports, browse project and device histories, retrieve notes across languages and rehearse recovery before switching machines.
 
 “We tried matte paper” is a work note. “Use matte paper starting Monday” is a decision. Store the first in a dated Markdown journal and the second on the decision timeline. Import reviewed summaries with a dry run, then look them up with `find`. Already have a Markdown archive? Check date coverage without importing or reading note contents. [Workflow and private profiles](docs/journal.md).
 
@@ -68,17 +70,17 @@ The projector loan expires March 10. Two sources disagree on the meeting room. T
 
 ## What ships today
 
-| Included in v0.4 | Not bundled |
+| Included in v1.0.0-rc.1 | Not bundled |
 |---|---|
-| Daily Markdown notes, reviewed batch import, keyword lookup, file coverage | Automatic extraction from chat histories |
-| Date replay, BM25 + character similarity, optional read-only MCP | Neural semantic search, hosted API |
-| Data-only hub sync and verified snapshot restore | Git transport, NAS images, unattended replication |
+| Incremental export inbox, dated Markdown, dossiers, maintenance commands | Scraping running chat clients |
+| Date replay, BM25 + character similarity, optional local E5 and read-only MCP | Hosted inference or public API |
+| Data hub, private Git sync, verified snapshots, Dockerfile | Hosting, automatic credentials or a preconfigured scheduler |
 
-[Connect an assistant, sync two workspaces and practice recovery](docs/connect.md). Only the optional MCP server needs extra packages.
+[Connect an assistant and practice recovery](docs/connect.md). Only MCP and local neural retrieval need extra Python packages.
 
 Use the CLI when you know the topic. It does not discover topics from natural language. [Choose a topology](docs/guide.md) for a laptop, NAS or VPS without confusing a private data store with this public project.
 
-**Privacy:** The CLI makes no network calls. It does not redact input or encrypt files. Topics, values, sources and terminal output can contain sensitive data. Never contribute real notes, logs or credentials. See [security](SECURITY.md).
+**Privacy:** Local recall runs offline. Model download, remote Git and external clients are optional. Files are plaintext. Review and redact input first. Never contribute real notes, logs or credentials. See [security](SECURITY.md).
 
 ## Help shape the next version
 

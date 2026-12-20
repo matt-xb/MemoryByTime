@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.1 · 2026-12-20
+
+One release candidate for the complete opt-in workflow. Added an incremental export inbox, dated dossiers and reports, private Git data branch, local multilingual E5 indexing, hybrid MCP search, scheduler-ready daily and weekly commands, and a Linux container drill. Preserve existing line endings during journal updates. See [operations and limitations](docs/operations.md). No in-place upgrades, automatic live-client access or hosted service. Real SSH hosts, NAS/VPS hardware, scheduled execution and host personalization still need deployment-specific checks.
+
 ## 0.4.0 · 2026-12-20
 
 Approved user-message import, append-compatible file sync, verified snapshots, BM25 + character similarity and optional read-only stdio MCP. Only reviewed workspaces are supported. No automatic chat scanning, Git transport, remote deployment or neural search. See [connection guide](docs/connect.md).

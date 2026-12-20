@@ -19,7 +19,7 @@ flowchart TD
     M -.-> R
 ```
 
-Solid lines show the manual v0.1 workflow. Dashed lines are design options, not installed services. [v0.4](connect.md) adds a local data hub, snapshots and optional stdio MCP over journal files, without a persistent index.
+Solid lines show the manual workflow. Dashed lines are optional, not installed services. [The release candidate](operations.md) supports a private Git data branch, independent snapshots and a local, rebuildable E5 cache per workspace. A shared always-on index remains a deployment design, not a bundled service.
 
 ## A working week · 一周怎么用
 

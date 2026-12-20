@@ -38,8 +38,10 @@ Only checks file metadata for exact `YYYY-MM-DD.md` names on the requested dates
 
 只核对指定日期的文件是否存在及大小，不读正文。外部配置不能把 `note`、`find` 或 `import-notes` 指向旧库。已有库的同步、备份和检索不被接管。
 
-## Upgrade from 0.2 · 旧版升级
+## Upgrade from 0.x · 旧版升级
 
 Keep the original workspace untouched. With approval, pause its jobs, back up the original and initialize a **new** private directory via `init --home`. Copy only the approved `timeline.toml` into the empty new timeline after verifying it is empty. Run `doctor`, compare event counts and replay a known query. Review custom instructions separately. Switch the host's paths only after verification; re-enable one set of jobs. For rollback, return to the old paths and reconcile any intervening writes first.
 
-旧版不要原地覆盖：先备份，新建并行目录，核对数量与已知答案后才切换入口和任务。不要重复调度，回退前先核对新写入。
+For releases with journals, also restore only approved `daily/YYYY-MM-DD.md` files to the new empty daily directory. Compare counts and search results. Do not carry over code, caches, automation or unknown files.
+
+旧版不要原地覆盖：先备份，新建并行目录，单独恢复决策文件和已审核的日期日报，核对数量与已知答案后才切换入口和任务。不要重复调度，回退前先核对新写入。

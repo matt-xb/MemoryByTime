@@ -12,12 +12,16 @@ import memory
 import journal
 import recall
 import transfer
+import workflow
+import semantic
+import remote
 
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT = Path.home() / 'MemoryByTime-private'
 MARKER = '.memorybytime-v1'
-FILES = ('memory.py', 'start.py', 'journal.py', 'recall.py', 'transfer.py', 'requirements-mcp.txt', 'AGENTS.md')
+FILES = ('memory.py', 'start.py', 'journal.py', 'recall.py', 'transfer.py', 'workflow.py',
+         'remote.py', 'semantic.py', 'requirements-mcp.txt', 'requirements-semantic.txt', 'AGENTS.md')
 
 
 def read(folder):
@@ -84,6 +88,8 @@ def install(folder):
     if not folder.exists():
         folder.mkdir(mode=0o700)
         (folder / 'daily').mkdir(mode=0o700)
+        (folder / 'inbox').mkdir(mode=0o700)
+        (folder / 'routine.toml').write_text('history = false\n', encoding='utf8')
         for name in FILES:
             with (folder / name).open('xb') as dest:
                 dest.write((ROOT / name).read_bytes())
@@ -110,9 +116,25 @@ def main():
     audit.add_argument('--end', type=date.fromisoformat, default=date.today())
     audit.add_argument('--days', type=int, default=7)
     commands.add_parser('find').add_argument('phrase')
-    commands.add_parser('search').add_argument('query')
+    search = commands.add_parser('search')
+    search.add_argument('query')
+    search.add_argument('--model', type=Path)
     commands.add_parser('read-ref').add_argument('ref')
-    commands.add_parser('serve')
+    commands.add_parser('serve').add_argument('--model', type=Path)
+    commands.add_parser('model-download').add_argument('folder', type=Path)
+    commands.add_parser('index').add_argument('folder', type=Path)
+    commands.add_parser('history').add_argument('--apply', action='store_true')
+    commands.add_parser('integration')
+    commands.add_parser('report').add_argument('--day', type=date.fromisoformat, default=date.today())
+    dossier = commands.add_parser('dossier')
+    dossier.add_argument('kind', choices=journal.KINDS)
+    dossier.add_argument('--topic')
+    routine = commands.add_parser('routine')
+    routine.add_argument('period', choices=['daily', 'weekly'])
+    routine.add_argument('--apply', action='store_true')
+    git = commands.add_parser('git-sync')
+    git.add_argument('target')
+    git.add_argument('--apply', action='store_true')
     commands.add_parser('session').add_argument('--apply', action='store_true')
     commands.add_parser('hub-init').add_argument('dest', type=Path)
     commands.add_parser('backup').add_argument('dest', type=Path)
@@ -140,12 +162,30 @@ def main():
             parser.error('Run init first, then use start.py in the private workspace')
         elif args.command == 'session':
             result = recall.session(ROOT / 'daily', json.loads(sys.stdin.buffer.read().decode('utf-8-sig')), args.apply)
+        elif args.command == 'model-download':
+            result = semantic.download(args.folder)
+        elif args.command == 'index':
+            result = semantic.build(ROOT, args.folder, recall.records(ROOT))
         elif args.command == 'search':
-            result = recall.search(ROOT, args.query)
+            result = recall.search(ROOT, args.query, args.model)
+        elif args.command == 'history':
+            result = workflow.history(ROOT, args.apply)
+        elif args.command == 'integration':
+            result = workflow.integration(ROOT)
+        elif args.command == 'report':
+            result = workflow.dossier(ROOT, day=args.day)
+        elif args.command == 'git-sync':
+            result = remote.sync(ROOT, args.target, args.apply)
+        elif args.command == 'dossier':
+            result = workflow.dossier(ROOT, args.kind, args.topic)
+        elif args.command == 'routine':
+            result = workflow.routine(ROOT, args.period, args.apply)
+            if args.period == 'weekly':
+                result['review'] = memory.review(read(ROOT), today, today)
         elif args.command == 'read-ref':
             result = recall.read_ref(ROOT, args.ref)
         elif args.command == 'serve':
-            return recall.serve(ROOT)
+            return recall.serve(ROOT, args.model)
         elif args.command == 'hub-init':
             result = transfer.hub(ROOT, args.dest)
         elif args.command == 'sync':
@@ -182,7 +222,7 @@ def main():
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, default=str, ensure_ascii=False, indent=2))
-    if args.command == 'sync' and result['conflicts']:
+    if isinstance(result, dict) and result.get('sync', result).get('conflicts'):
         raise SystemExit(2)
 
 

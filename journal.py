@@ -93,7 +93,7 @@ def ingest(folder, items, apply=False):
             except FileNotFoundError:
                 text = f'# {day}\n\n'
             else:
-                text = path.read_text(encoding='utf8')
+                text = path.read_bytes().decode('utf8')
             seen = set(text.splitlines())
             fresh = [line for line in dict.fromkeys(lines) if line not in seen]
             if fresh:
@@ -104,7 +104,7 @@ def ingest(folder, items, apply=False):
                 with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
                     temp = Path(tmp.name)
                 try:
-                    temp.write_text(body, encoding='utf8')
+                    temp.write_bytes(body.encode('utf8'))
                     os.replace(temp, path)
                 finally:
                     temp.unlink(missing_ok=True)

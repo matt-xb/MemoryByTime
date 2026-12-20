@@ -1,5 +1,7 @@
 # Security and privacy · 隐私与安全
 
+The history inbox is a trust boundary. Only place reviewed, sanitized exports there. Eligible user text is copied literally into the journal. Enabling scheduled import together with Git or MCP can expose those messages to the remote or client. Pattern checks are incomplete. Never use this with a password vault or point a private workflow at the public code repository. Git retains previous versions. Keep snapshots, the local vector cache, private instructions and scheduler output protected. Stop scheduled writes before changing destinations. No verification of remote visibility is possible from an SSH URL alone.
+
 The optional MCP process exposes the installed journal to its client. Use only a dedicated, reviewed workspace. Sync and backup copy plaintext decisions and date-named Markdown, not an entire directory. Never place confidential data in these files. A pattern check blocks some obvious sensitive strings; it is not comprehensive redaction. Use trusted local paths and permissions. Do not use untrusted hubs. See [scope and recovery](docs/connect.md).
 
 `note` and `import-notes --apply` update Markdown in the private `daily/` folder. Verify and redact each entry before submitting it. Do not render untrusted Markdown with remote resources enabled. `find` returns excerpts and its arguments may appear in shell history. Use `audit` only with a trusted local profile and an approved directory. The profile is not a sandbox or a permissions system.

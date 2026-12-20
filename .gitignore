@@ -9,6 +9,12 @@ __pycache__/
 private/
 daily/
 .memorybytime-v1
+.vectors.json
+*.onnx
+tokenizer.json
+inbox/
+.history-state.json
+*.jsonl
 data/
 *.toml
 !examples/story.toml
