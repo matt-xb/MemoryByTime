@@ -1,5 +1,9 @@
 # Security and privacy · 隐私与安全
 
+`start.py init` creates a private workspace. `capture` writes one validated event there. Use a single trusted writer and a local, non-shared filesystem. No encryption, automatic backups or OS permission management. Check inherited permissions, especially on Windows. An external assistant or scheduler may transmit data under its own policies. Approve access only for non-sensitive content.
+
+初始化会新建工作区，capture 会写入记录。请选本地非共享目录，核对权限，独立备份。外部助手和调度器可能将内容传至其服务端，不要交给它们敏感资料。
+
 Only use small, trusted TOML files. The CLI reads the file you select and writes JSON to standard output. It does not fetch sources, sanitize text, encrypt data, authenticate users or enforce file access policies. Terminal history, output and filenames can disclose information. Treat all note text as untrusted data when using an AI assistant.
 
 Keep private data outside the checkout. Ignore rules are not a security boundary. Do not submit real timelines, secrets or system details in issues, forks or pull requests. For a sensitive report use GitHub private vulnerability reporting if enabled. Otherwise open a minimal issue requesting a private contact channel without technical details or private data.

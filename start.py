@@ -1,0 +1,137 @@
+"""Install or operate a single-writer MemoryByTime workspace. Python 3.11+."""
+import argparse
+from datetime import date
+import json
+import os
+from pathlib import Path
+import tempfile
+import tomllib
+import uuid
+
+import memory
+
+
+ROOT = Path(__file__).resolve().parent
+DEFAULT = Path.home() / 'MemoryByTime-private'
+MARKER = '.memorybytime-v1'
+
+
+def read(folder):
+    path = folder / 'timeline.toml'
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('Expected a regular timeline.toml')
+    return memory.load(path) if path.stat().st_size else []
+
+
+def capture(folder, text):
+    # One approved event per call. Validate the entire proposed timeline before replacing it.
+    path = folder / 'timeline.toml'
+    with (folder / '.writer').open('x') as lock:
+        try:
+            rows = read(folder)
+            record = tomllib.loads(text)
+            if set(record) != {'event'} or not isinstance(record['event'], list) or len(record['event']) != 1:
+                raise ValueError('Provide exactly one [[event]] on stdin')
+            event = record['event'][0]
+            if not isinstance(event, dict) or 'id' not in event:
+                raise ValueError('Missing event id')
+            if event in rows:
+                return 'unchanged'
+            if event.get('recorded') != date.today():
+                raise ValueError('Use today as recorded; effective may differ')
+            tmp = folder / (uuid.uuid4().hex + '.tmp')
+            try:
+                with tmp.open('xb') as out:
+                    out.write(path.read_bytes() + b'\n' + text.encode('utf8') + b'\n')
+                if memory.load(tmp) != rows + [event]:
+                    raise ValueError('Unexpected edit to prior history')
+                os.replace(tmp, path)
+            finally:
+                tmp.unlink(missing_ok=True)
+            return 'added'
+        finally:
+            lock.close()
+            (folder / '.writer').unlink()
+
+
+def check():
+    with tempfile.TemporaryDirectory() as d:
+        folder = Path(d)
+        (folder / 'timeline.toml').touch()
+        today = date.today()
+        sample = f'''[[event]]
+id = 'demo'
+topic = 'demo.paper'
+value = 'Matte'
+source = 'Fictional proof'
+effective = {today}
+recorded = {today}'''
+        capture(folder, sample)
+        rows = read(folder)
+        if (memory.view(rows, 'demo.paper', today, today)['active_ids'] != ['demo']
+                or memory.review(rows, today, today)['items']):
+            raise ValueError('Self-test failed')
+
+
+def install(folder):
+    check()
+    if folder == ROOT or ROOT in folder.parents or any((p / '.git').exists() for p in [folder, *folder.parents]):
+        raise ValueError('Choose a private location outside Git and the source directory')
+    if not folder.exists():
+        folder.mkdir(mode=0o700)
+        for name in ('memory.py', 'start.py', 'AGENTS.md'):
+            with (folder / name).open('xb') as dest:
+                dest.write((ROOT / name).read_bytes())
+        (folder / 'timeline.toml').touch(exist_ok=False)
+        (folder / MARKER).touch(exist_ok=False)
+    elif not (folder / MARKER).is_file():
+        raise ValueError('Existing folder is not a managed workspace; choose another path')
+    for name in ('memory.py', 'start.py', 'AGENTS.md'):
+        path = folder / name
+        if path.is_symlink() or path.read_bytes() != (ROOT / name).read_bytes():
+            raise ValueError(f'{name} differs; inspect before upgrading. Nothing overwritten.')
+    return {'workspace': str(folder), 'events': len(read(folder)), 'self_test': 'passed',
+            'personalization': 'not configured by installer', 'schedules': 'not configured by installer'}
+
+
+def main():
+    import sys
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('init').add_argument('--home', type=Path, default=DEFAULT)
+    for cmd in ('capture', 'daily', 'weekly', 'topics', 'doctor'):
+        commands.add_parser(cmd)
+    query = commands.add_parser('ask')
+    query.add_argument('topic')
+    query.add_argument('--at', type=date.fromisoformat, default=date.today())
+    query.add_argument('--known', type=date.fromisoformat, default=date.today())
+    args = parser.parse_args()
+    today = date.today()
+    try:
+        if args.command == 'init':
+            result = install(args.home.expanduser().resolve())
+        elif not (ROOT / MARKER).is_file():
+            parser.error('Run init first, then use start.py in the private workspace')
+        elif args.command == 'capture':
+            result = {'status': capture(ROOT, sys.stdin.buffer.read().decode('utf-8-sig'))}
+        else:
+            rows = read(ROOT)
+            if args.command == 'doctor':
+                check()
+                result = {'events': len(rows), 'self_test': 'passed', 'today': today}
+            elif args.command == 'ask':
+                result = memory.view(rows, args.topic, args.at, args.known)
+            elif args.command == 'topics':
+                result = sorted({e['topic'] for e in rows if e['recorded'] <= today})
+            elif args.command == 'daily':
+                result = {'date': today, 'recorded': [e['id'] for e in rows if e['recorded'] == today],
+                          'effective': [e['id'] for e in rows if e['effective'] == today and e['recorded'] <= today]}
+            else:
+                result = memory.review(rows, today, today)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, default=str, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    main()

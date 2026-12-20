@@ -8,6 +8,18 @@
 
 ![Tests](https://github.com/matt-xb/MemoryByTime/actions/workflows/test.yml/badge.svg) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-216a57) ![MIT](https://img.shields.io/badge/license-MIT-216a57)
 
+## Give this to your AI
+
+```text
+Install https://github.com/matt-xb/MemoryByTime v0.2.0 on my computer. Review the code, follow SETUP.md and verify a separate private workspace. Leave existing data untouched. Ask once before adding cross-chat instructions or daily and weekly tasks. Report what actually works and what remains manual.
+```
+
+Use a local agent with terminal access and Python 3.11+. A chat-only assistant cannot install on your computer. Open the private workspace and say **“Remember: starting today the demo project reviews on Thursdays. Source: my confirmation here.”** Then ask **“When are demo reviews and since when?”**
+
+Prefer a terminal? Run `python -X utf8 start.py init` from the checkout, then `python -X utf8 start.py doctor` inside the returned workspace. [Setup and removal](SETUP.md) · [Agent rules](AGENTS.md). Personalization and recurring tasks require host support and consent. No automatic chat collection.
+
+## Why two dates?
+
 Your team moves its design review from Tuesday to Thursday, effective March 1. The minutes arrive on March 8. An assistant looking back at March 5 should be able to give **two different answers**, each with a source.
 
 | Replay March 5 using… | Answer | Evidence |
@@ -45,9 +57,9 @@ The projector loan expires March 10. Two sources disagree on the meeting room. T
 
 ## What ships today
 
-| Included in v0.1 | Design notes only |
+| Included in v0.2 | Design notes only |
 |---|---|
-| Read-only TOML timeline, JSON output, source references | Automatic extraction from chat histories |
+| Private workspace, explicit capture, daily changes, source references | Automatic extraction from chat histories |
 | Date replay, explicit replacement, conflict and expiry checks | Semantic search, MCP, scheduled notifications |
 | Local examples, human review workflow, tests | Hosted service, NAS images, multi-device sync |
 
