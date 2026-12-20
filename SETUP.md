@@ -5,7 +5,7 @@
 ## 1. Install / 安装
 
 1. Check for a persistent local filesystem, terminal access and Python 3.11+. If unavailable, explain the missing capability and hand off to a local coding agent. Do not claim a sandbox install persists on the user's computer. Do not install dependencies or elevate permissions without approval.
-2. Use a fresh checkout of `https://github.com/matt-xb/MemoryByTime` at tag `v0.3.0` (or the user's selected revision). Record the commit. Inspect the Python files and `AGENTS.md` before execution. Run `python -X utf8 -B -m unittest -v` from the source. Stop on failure. For an existing workspace or archive see [private profiles and upgrades](docs/journal.md); never auto-migrate.
+2. Use a fresh checkout of `https://github.com/matt-xb/MemoryByTime` at tag `v0.4.0` (or the user's selected revision). Record the commit. Inspect the Python files and `AGENTS.md` before execution. Run `python -X utf8 -B -m unittest -v` from the source. Stop on failure. For an existing workspace or archive see [private profiles and upgrades](docs/journal.md); never auto-migrate.
 3. Choose a private non-shared folder outside Git and cloud sync. Default: `~/MemoryByTime-private`. Check ownership and access. If it is shared, ask for a different location. Use the verified Python executable throughout (`python3` or `py -3` may be needed). Run:
 
 ```sh
@@ -18,11 +18,11 @@ For a custom path append `--home "ABSOLUTE_PATH"` with an existing parent. The i
 
 ## 2. Offer integration once / 一次确认
 
-Default to workspace only. If not already decided, ask one bundled question after local setup:
+Default to workspace only. Include three independent opt-ins in the same question: read-only MCP (requires a separate SDK environment and permission to expose reviewed notes), a trusted data hub path, and a separate backup path. Leave unspecified features off. For approved items follow [connection and recovery](docs/connect.md), verify results independently and report any skipped tests. Never infer permission to export chat history, change existing jobs or mount a share. If not already decided, ask one bundled question after local setup:
 
-> 本地已装好。要不要让其他会话也能按需回查，并启用每天 20:30 的变更摘要、每周日 19:00 的冲突和到期检查？按本机时区。可选：仅当前项目、加跨会话规则、加规则和两项定时检查。不会扫描聊天或自动上传。
+> 本地已装好。需要哪些可选项：跨会话规则、每天 20:30 变更摘要、周日 19:00 周检、只读 MCP（客户端能查询整个工作区日报）、数据中转目录、独立备份目录？按本机时区。请给出批准的目录，未选择的保持关闭。不会扫描聊天或自动上传。
 
-> Local setup is ready. Choose workspace only, cross-chat recall, or recall plus daily changes at 20:30 and a Sunday review at 19:00 local time. No chat scanning or automatic uploads.
+> Local setup is ready. Which extras do you approve: cross-chat recall, daily changes at 20:30, Sunday review at 19:00 local time, read-only MCP for this whole journal, a trusted data hub or independent backups? Specify approved paths. Unselected options stay off.
 
 **Personalization.** Only with approval, use the host's supported settings interface. Explain the scope. Preserve unrelated rules, check for conflicts and update at most one marked block. Substitute the verified absolute path. Never grant additional filesystem access silently. If settings are manual, return the filled block for the user; do not report it as installed.
 

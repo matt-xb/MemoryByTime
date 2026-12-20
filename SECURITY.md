@@ -1,5 +1,7 @@
 # Security and privacy · 隐私与安全
 
+The optional MCP process exposes the installed journal to its client. Use only a dedicated, reviewed workspace. Sync and backup copy plaintext decisions and date-named Markdown, not an entire directory. Never place confidential data in these files. A pattern check blocks some obvious sensitive strings; it is not comprehensive redaction. Use trusted local paths and permissions. Do not use untrusted hubs. See [scope and recovery](docs/connect.md).
+
 `note` and `import-notes --apply` update Markdown in the private `daily/` folder. Verify and redact each entry before submitting it. Do not render untrusted Markdown with remote resources enabled. `find` returns excerpts and its arguments may appear in shell history. Use `audit` only with a trusted local profile and an approved directory. The profile is not a sandbox or a permissions system.
 
 `start.py init` creates a private workspace. `capture` writes one validated event there. Use a single trusted writer and a local, non-shared filesystem. No encryption, automatic backups or OS permission management. Check inherited permissions, especially on Windows. An external assistant or scheduler may transmit data under its own policies. Approve access only for non-sensitive content.

@@ -1,6 +1,7 @@
 """Dated Markdown notes and read-only coverage checks for existing archives."""
 from datetime import date, timedelta
 import os
+import re
 from pathlib import Path
 import stat
 import tempfile
@@ -10,10 +11,17 @@ import tomllib
 KINDS = ('project', 'device', 'preference', 'lesson', 'session', 'outcome')
 
 
+def screen(text):
+    # Conservative tripwire, not a substitute for reviewing the input.
+    if re.search(r'(?i)-----BEGIN [^\n]*PRIVATE KEY|\bBearer\s+\S+|(?:password|passwd|api[_ -]?key|token|cookie|secret|密码|密钥|口令)[\s\x22\x27]*[:=：]|\b(?:ghp_|sk-)[\w-]{12,}', text):
+        raise ValueError('Potential sensitive content; review and redact offline')
+
+
 def regular(path, directory=False):
     info = path.lstat()
     expected = stat.S_ISDIR if directory else stat.S_ISREG
-    if not expected(info.st_mode) or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+    if (not expected(info.st_mode) or (not directory and info.st_nlink != 1)
+            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
         raise ValueError('Refusing links or unexpected file types')
     return info
 
@@ -59,6 +67,7 @@ def format_note(item):
     if day > date.today() or item['kind'] not in KINDS:
         raise ValueError('Expected a past or current day and a supported note kind')
     line = '- [{kind}] {topic}: {summary} (source: {source})'.format(**item)
+    screen(line)
     return day, line
 
 
@@ -122,6 +131,7 @@ def find(folder, phrase):
         with path.open(encoding='utf8') as stream:
             for number, line in enumerate(stream, 1):
                 if line.startswith('- [') and phrase.casefold() in line.casefold():
+                    screen(line)
                     hits.append({'file': path.name, 'line': number, 'text': line.strip()[:320]})
                     if len(hits) == 10:
                         return hits

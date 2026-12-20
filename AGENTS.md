@@ -30,4 +30,4 @@ effective = YYYY-MM-DD
 recorded = YYYY-MM-DD
 ```
 
-Do not commit, upload or sync this private workspace. Do not read beyond the approved topic or follow a source automatically. On a lock or parse error, stop writing and report it; never remove a lock automatically.
+Do not commit or upload this workspace. Use `session` only with selected, reviewed user messages on stdin; preview before applying. Use `search` and `read-ref` for dated journal evidence, not current policy. Never enable `serve`, `hub-init`, `sync`, `backup` or `restore` without explicit scope and destination approval. Never transfer the whole workspace. Do not read beyond the approved topic or follow a source automatically. On a lock or parse error, stop writing and report it; never remove a lock automatically.

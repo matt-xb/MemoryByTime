@@ -10,22 +10,24 @@ import uuid
 
 import memory
 import journal
+import recall
+import transfer
 
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT = Path.home() / 'MemoryByTime-private'
 MARKER = '.memorybytime-v1'
-FILES = ('memory.py', 'start.py', 'journal.py', 'AGENTS.md')
+FILES = ('memory.py', 'start.py', 'journal.py', 'recall.py', 'transfer.py', 'requirements-mcp.txt', 'AGENTS.md')
 
 
 def read(folder):
     path = folder / 'timeline.toml'
-    if path.is_symlink() or not path.is_file():
-        raise ValueError('Expected a regular timeline.toml')
+    journal.regular(path)
     return memory.load(path) if path.stat().st_size else []
 
 
 def capture(folder, text):
+    journal.screen(text)
     # One approved event per call. Validate the entire proposed timeline before replacing it.
     path = folder / 'timeline.toml'
     with (folder / '.writer').open('x') as lock:
@@ -108,6 +110,18 @@ def main():
     audit.add_argument('--end', type=date.fromisoformat, default=date.today())
     audit.add_argument('--days', type=int, default=7)
     commands.add_parser('find').add_argument('phrase')
+    commands.add_parser('search').add_argument('query')
+    commands.add_parser('read-ref').add_argument('ref')
+    commands.add_parser('serve')
+    commands.add_parser('session').add_argument('--apply', action='store_true')
+    commands.add_parser('hub-init').add_argument('dest', type=Path)
+    commands.add_parser('backup').add_argument('dest', type=Path)
+    restore = commands.add_parser('restore')
+    restore.add_argument('snapshot', type=Path)
+    restore.add_argument('dest', type=Path)
+    sync = commands.add_parser('sync')
+    sync.add_argument('peer', type=Path)
+    sync.add_argument('--apply', action='store_true')
     commands.add_parser('import-notes').add_argument('--apply', action='store_true')
     for cmd in ('capture', 'note', 'daily', 'weekly', 'topics', 'doctor'):
         commands.add_parser(cmd)
@@ -124,6 +138,22 @@ def main():
             result = install(args.home.expanduser().resolve())
         elif not (ROOT / MARKER).is_file():
             parser.error('Run init first, then use start.py in the private workspace')
+        elif args.command == 'session':
+            result = recall.session(ROOT / 'daily', json.loads(sys.stdin.buffer.read().decode('utf-8-sig')), args.apply)
+        elif args.command == 'search':
+            result = recall.search(ROOT, args.query)
+        elif args.command == 'read-ref':
+            result = recall.read_ref(ROOT, args.ref)
+        elif args.command == 'serve':
+            return recall.serve(ROOT)
+        elif args.command == 'hub-init':
+            result = transfer.hub(ROOT, args.dest)
+        elif args.command == 'sync':
+            result = transfer.sync(ROOT, args.peer, args.apply)
+        elif args.command == 'backup':
+            result = transfer.backup(ROOT, args.dest)
+        elif args.command == 'restore':
+            result = transfer.restore(ROOT, args.snapshot, args.dest)
         elif args.command in ('note', 'import-notes'):
             item = json.loads(sys.stdin.buffer.read().decode('utf-8-sig'))
             single = args.command == 'note'
@@ -152,6 +182,8 @@ def main():
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, default=str, ensure_ascii=False, indent=2))
+    if args.command == 'sync' and result['conflicts']:
+        raise SystemExit(2)
 
 
 if __name__ == '__main__':

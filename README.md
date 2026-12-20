@@ -11,7 +11,7 @@
 ## Give this to your AI
 
 ```text
-Install https://github.com/matt-xb/MemoryByTime v0.3.0 on my computer. Review the code, follow SETUP.md and verify a separate private workspace. Leave existing data untouched. Ask once before adding cross-chat instructions or daily and weekly tasks. Report what actually works and what remains manual.
+Install https://github.com/matt-xb/MemoryByTime v0.4.0 on my computer. Review the code, follow SETUP.md and verify a separate private workspace. Leave existing data untouched. Ask once about optional MCP, sync, backups, personalization and schedules. Report what actually works and what remains manual.
 ```
 
 Use a local agent with terminal access and Python 3.11+. A chat-only assistant cannot install on your computer. Open the private workspace and say **“Remember: starting today the demo project reviews on Thursdays. Source: my confirmation here.”** Then ask **“When are demo reviews and since when?”**
@@ -61,11 +61,13 @@ The projector loan expires March 10. Two sources disagree on the meeting room. T
 
 ## What ships today
 
-| Included in v0.3 | Design notes only |
+| Included in v0.4 | Not bundled |
 |---|---|
 | Daily Markdown notes, reviewed batch import, keyword lookup, file coverage | Automatic extraction from chat histories |
-| Date replay, explicit replacement, conflict and expiry checks | Semantic search, MCP, scheduled notifications |
-| Local examples, human review workflow, tests | Hosted service, NAS images, multi-device sync |
+| Date replay, BM25 + character similarity, optional read-only MCP | Neural semantic search, hosted API |
+| Data-only hub sync and verified snapshot restore | Git transport, NAS images, unattended replication |
+
+[Connect an assistant, sync two workspaces and practice recovery](docs/connect.md). Only the optional MCP server needs extra packages.
 
 Use the CLI when you know the topic. It does not discover topics from natural language. [Choose a topology](docs/guide.md) for a laptop, NAS or VPS without confusing a private data store with this public project.
 

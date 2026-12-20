@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 · 2026-12-20
+
+Approved user-message import, append-compatible file sync, verified snapshots, BM25 + character similarity and optional read-only stdio MCP. Only reviewed workspaces are supported. No automatic chat scanning, Git transport, remote deployment or neural search. See [connection guide](docs/connect.md).
+
 ## 0.3.0 · 2026-12-20
 
 Shared journal coverage checks for new workspaces and external date-named archives. Added dated work notes, reviewed JSON batch preview and import, exact duplicate suppression and bounded keyword results. External profiles are metadata-only; no automatic migration, chat reading, sync, backup or MCP changes. See [upgrade guidance](docs/journal.md).

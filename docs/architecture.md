@@ -19,7 +19,7 @@ flowchart TD
     M -.-> R
 ```
 
-Solid lines show the manual v0.1 workflow. Dashed lines are design options, not installed services.
+Solid lines show the manual v0.1 workflow. Dashed lines are design options, not installed services. [v0.4](connect.md) adds a local data hub, snapshots and optional stdio MCP over journal files, without a persistent index.
 
 ## A working week · 一周怎么用
 
