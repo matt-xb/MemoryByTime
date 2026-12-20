@@ -9,11 +9,13 @@ import tomllib
 import uuid
 
 import memory
+import journal
 
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT = Path.home() / 'MemoryByTime-private'
 MARKER = '.memorybytime-v1'
+FILES = ('memory.py', 'start.py', 'journal.py', 'AGENTS.md')
 
 
 def read(folder):
@@ -79,17 +81,19 @@ def install(folder):
         raise ValueError('Choose a private location outside Git and the source directory')
     if not folder.exists():
         folder.mkdir(mode=0o700)
-        for name in ('memory.py', 'start.py', 'AGENTS.md'):
+        (folder / 'daily').mkdir(mode=0o700)
+        for name in FILES:
             with (folder / name).open('xb') as dest:
                 dest.write((ROOT / name).read_bytes())
         (folder / 'timeline.toml').touch(exist_ok=False)
         (folder / MARKER).touch(exist_ok=False)
     elif not (folder / MARKER).is_file():
         raise ValueError('Existing folder is not a managed workspace; choose another path')
-    for name in ('memory.py', 'start.py', 'AGENTS.md'):
+    for name in FILES:
         path = folder / name
         if path.is_symlink() or path.read_bytes() != (ROOT / name).read_bytes():
             raise ValueError(f'{name} differs; inspect before upgrading. Nothing overwritten.')
+    journal.regular(folder / 'daily', directory=True)
     return {'workspace': str(folder), 'events': len(read(folder)), 'self_test': 'passed',
             'personalization': 'not configured by installer', 'schedules': 'not configured by installer'}
 
@@ -99,7 +103,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('init').add_argument('--home', type=Path, default=DEFAULT)
-    for cmd in ('capture', 'daily', 'weekly', 'topics', 'doctor'):
+    audit = commands.add_parser('audit', help='Check dated file presence only; no content access')
+    audit.add_argument('--profile', required=True, type=Path)
+    audit.add_argument('--end', type=date.fromisoformat, default=date.today())
+    audit.add_argument('--days', type=int, default=7)
+    commands.add_parser('find').add_argument('phrase')
+    commands.add_parser('import-notes').add_argument('--apply', action='store_true')
+    for cmd in ('capture', 'note', 'daily', 'weekly', 'topics', 'doctor'):
         commands.add_parser(cmd)
     query = commands.add_parser('ask')
     query.add_argument('topic')
@@ -108,26 +118,37 @@ def main():
     args = parser.parse_args()
     today = date.today()
     try:
-        if args.command == 'init':
+        if args.command == 'audit':
+            result = journal.audit(args.profile, args.end, args.days)
+        elif args.command == 'init':
             result = install(args.home.expanduser().resolve())
         elif not (ROOT / MARKER).is_file():
             parser.error('Run init first, then use start.py in the private workspace')
+        elif args.command in ('note', 'import-notes'):
+            item = json.loads(sys.stdin.buffer.read().decode('utf-8-sig'))
+            single = args.command == 'note'
+            result = journal.ingest(ROOT / 'daily', [item] if single else item, single or args.apply)
+        elif args.command == 'find':
+            result = journal.find(ROOT / 'daily', args.phrase)
         elif args.command == 'capture':
             result = {'status': capture(ROOT, sys.stdin.buffer.read().decode('utf-8-sig'))}
         else:
             rows = read(ROOT)
             if args.command == 'doctor':
                 check()
+                journal.regular(ROOT / 'daily', directory=True)
                 result = {'events': len(rows), 'self_test': 'passed', 'today': today}
             elif args.command == 'ask':
                 result = memory.view(rows, args.topic, args.at, args.known)
             elif args.command == 'topics':
                 result = sorted({e['topic'] for e in rows if e['recorded'] <= today})
             elif args.command == 'daily':
-                result = {'date': today, 'recorded': [e['id'] for e in rows if e['recorded'] == today],
+                result = {'date': today, 'journal': journal.coverage(ROOT / 'daily', today, 1),
+                          'recorded': [e['id'] for e in rows if e['recorded'] == today],
                           'effective': [e['id'] for e in rows if e['effective'] == today and e['recorded'] <= today]}
             else:
                 result = memory.review(rows, today, today)
+                result['journal'] = journal.coverage(ROOT / 'daily', today)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, default=str, ensure_ascii=False, indent=2))

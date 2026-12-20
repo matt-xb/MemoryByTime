@@ -1,5 +1,7 @@
 # Security and privacy · 隐私与安全
 
+`note` and `import-notes --apply` update Markdown in the private `daily/` folder. Verify and redact each entry before submitting it. Do not render untrusted Markdown with remote resources enabled. `find` returns excerpts and its arguments may appear in shell history. Use `audit` only with a trusted local profile and an approved directory. The profile is not a sandbox or a permissions system.
+
 `start.py init` creates a private workspace. `capture` writes one validated event there. Use a single trusted writer and a local, non-shared filesystem. No encryption, automatic backups or OS permission management. Check inherited permissions, especially on Windows. An external assistant or scheduler may transmit data under its own policies. Approve access only for non-sensitive content.
 
 初始化会新建工作区，capture 会写入记录。请选本地非共享目录，核对权限，独立备份。外部助手和调度器可能将内容传至其服务端，不要交给它们敏感资料。

@@ -7,6 +7,8 @@ __pycache__/
 *.log
 *.zip
 private/
+daily/
+.memorybytime-v1
 data/
 *.toml
 !examples/story.toml

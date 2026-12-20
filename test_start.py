@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 import start
+import journal
 
 
 class Setup(unittest.TestCase):
@@ -46,6 +47,40 @@ recorded = {date.today()}'''
         with self.assertRaises(ValueError):
             start.install(self.home)
         self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_journal_workflow(self):
+        start.install(self.home)
+        note = dict(date=str(date.today()), kind='project', topic='展示', summary='Sample', source='A')
+        old = dict(note, date='2020-01-01', source='B')
+        batch = json.dumps([old, note, note])
+        self.assertEqual(self.cli('import-notes', text=batch)['new'], 2)
+        self.assertEqual(list((self.home / 'daily').iterdir()), [])
+        self.assertEqual(self.cli('note', text=json.dumps(note))['new'], 1)
+        self.assertEqual(self.cli('import-notes', '--apply', text=batch)['new'], 1)
+        self.assertEqual(self.cli('import-notes', '--apply', text=batch)['duplicates'], 3)
+        hits = self.cli('find', '展示')
+        self.assertEqual([h['file'] for h in hits], [f'{date.today()}.md', '2020-01-01.md'])
+        self.assertEqual(self.cli('weekly')['journal']['present'], [str(date.today())])
+        self.assertEqual(self.cli('topics'), [])
+
+    def test_batch_validation_precedes_write(self):
+        self.home.mkdir()
+        note = dict(date='2020-01-01', kind='lesson', topic='demo', summary='Sample', source='A')
+        for bad in (dict(note, date='../escape'), dict(note, summary='two\nlines'), dict(note, kind='unknown')):
+            with self.assertRaises(ValueError):
+                journal.ingest(self.home, [note, bad], True)
+        self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_external_profile_metadata_only(self):
+        self.home.mkdir()
+        profile = self.home.parent / 'profile.toml'
+        profile.write_text('daily_dir = ' + json.dumps(self.home.as_posix(), ensure_ascii=False), encoding='utf8')
+        (self.home / '2025-01-01.md').write_bytes(b'\xff')
+        (self.home / '2025-01-02.md').touch()
+        self.assertEqual(journal.audit(profile, date(2025, 1, 3), 3),
+                         {'present': ['2025-01-01'], 'empty': ['2025-01-02'], 'no_file': ['2025-01-03']})
+        with self.assertRaises(ValueError):
+            journal.audit(profile, date.today(), 367)
 
     def test_invalid_capture_and_lock_preserve_original(self):
         start.install(self.home)
